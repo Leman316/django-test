@@ -1,0 +1,54 @@
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+import uuid
+
+
+class User(AbstractUser):
+    username = models.CharField(max_length=255, unique=True)
+    password = models.CharField(max_length=255)
+
+
+class Product(models.Model):
+    name = models.CharField(max_length=255)
+    description = models.TextField()
+    price = models.DecimalField(max_digits=6, decimal_places=2)
+    stock = models.PositiveBigIntegerField()
+    image = models.ImageField(upload_to="products/")
+
+    @property
+    def in_stock(self):
+        return self.stock > 0
+
+    def __str__(self):
+        return self.name
+
+
+class Order(models.Model):
+    class StatusChoices(models.TextChoices):
+        PENDING = "Pending"
+        CONFIRMED = "Confirmed"
+        CANCELLED = "cancelled"
+
+    order_id = models.UUIDField(primary_key=True, default=uuid.uuid4)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(
+        max_length=10, choices=StatusChoices.choices, default=StatusChoices.PENDING
+    )
+    products = models.ManyToManyField(
+        Product, through="OrderItem", related_name="orders"
+    )
+
+    def __str__(self):
+        return f"order {self.order_id} by {self.user}"
+
+
+class OrderItem(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField()
+    # total_price = models.DecimalField(max_digits=8, decimal_places=2)
+
+    @property
+    def item_subtotal(self):
+        return self.product.price * self.quantity
