@@ -19,6 +19,8 @@ from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
+    path("silk/", include("silk.urls", namespace="silk")),
     path("admin/", admin.site.urls),
     path("playground/", include("playground.urls")),
+    path("api/", include("api.urls")),
 ]

@@ -9,6 +9,7 @@ djangorestframework = "*"
 django-debug-toolbar = "*"
 pillow = "*"
 django-extensions = "*"
+django-silk = "*"
 
 [dev-packages]
 
