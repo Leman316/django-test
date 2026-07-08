@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from rest_framework import serializers
 
 from api.models import Order, OrderItem, Product
@@ -10,7 +11,9 @@ User = get_user_model()
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ("first_name", "last_name")
+        # fields = "__all__"
+        # fields = ("username", "email", "is_staff", "is_superuser")
+        exclude = ("password", "groups", "user_permissions")
 
 
 # Product payload used by product endpoints.
@@ -47,10 +50,58 @@ class OrderItemSerializer(serializers.ModelSerializer):
         )
 
 
+class OrderCreateSerializer(serializers.ModelSerializer):
+    class OrderItemCreateSerializer(serializers.ModelSerializer):
+        class Meta:
+            model = OrderItem
+            fields = ("product", "quantity")
+
+    order_id = serializers.UUIDField(read_only=True)
+    items = OrderItemCreateSerializer(many=True)
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        # If items are provided, replace all existing order items with the new list.
+        # If omitted (PATCH), keep existing items unchanged.
+        items_data = validated_data.pop("items", None)
+
+        instance.status = validated_data.get("status", instance.status)
+        instance.save(update_fields=["status"])
+
+        if items_data is not None:
+            instance.items.all().delete()
+            OrderItem.objects.bulk_create(
+                [OrderItem(order=instance, **item_data) for item_data in items_data]
+            )
+
+        return instance
+
+    @transaction.atomic
+    def create(self, validated_data):
+        items_data = validated_data.pop("items")
+        order = Order.objects.create(**validated_data)
+        OrderItem.objects.bulk_create(
+            [OrderItem(order=order, **item_data) for item_data in items_data]
+        )
+        return order
+
+    class Meta:
+        model = Order
+        fields = (
+            "order_id",
+            "user",
+            "items",
+            "status",
+        )
+
+        extra_kwargs = {"user": {"read_only": True}}
+
+
 # Order payload with nested items and derived total price.
 class OrderSerializer(serializers.ModelSerializer):
     # Surface buyer first name directly under "user" in API responses.
-    user = serializers.CharField(source="user.first_name")
+    order_id = serializers.UUIDField(read_only=True)
+    # user = serializers.CharField(source="user.first_name")
     items = OrderItemSerializer(many=True, read_only=True)
     total_price = serializers.SerializerMethodField(method_name="total")
 

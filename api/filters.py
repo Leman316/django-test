@@ -1,7 +1,7 @@
 import django_filters
 from rest_framework import filters
 
-from api.models import Product
+from api.models import Order, Product
 
 
 # Custom DRF filter backend that keeps only in-stock products.
@@ -19,4 +19,13 @@ class ProductFilter(django_filters.FilterSet):
         fields = {
             "name": ["exact", "icontains"],
             "price": ["exact"],
+        }
+
+
+class OrderFilter(django_filters.FilterSet):
+    class Meta:
+        model = Order
+        fields = {
+            "status": ["exact"],
+            "created_at": ["lt", "gt", "exact"],
         }

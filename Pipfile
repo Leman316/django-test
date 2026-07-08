@@ -13,6 +13,7 @@ django-silk = "*"
 djangorestframework-simplejwt = "*"
 drf-spectacular = "*"
 django-filter = "*"
+isort = "*"
 
 [dev-packages]
 

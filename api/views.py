@@ -1,14 +1,22 @@
 from django.db.models import Max
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters, generics
+from rest_framework import filters, generics, viewsets
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
-from api.filters import InStockFilterBackend, ProductFilter
-from api.models import Order, Product
-from api.serializer import OrderSerializer, ProductInfoSerializer, ProductSerializer
-from rest_framework.pagination import PageNumberPagination
+from rest_framework.decorators import action
+from api.filters import InStockFilterBackend, OrderFilter, ProductFilter
+from api.models import Order, Product, User
+from api.serializer import (
+    OrderSerializer,
+    ProductInfoSerializer,
+    ProductSerializer,
+    OrderCreateSerializer,
+    UserSerializer,
+)
+from rest_framework.generics import GenericAPIView
+from rest_framework.viewsets import ModelViewSet
 
 
 # GET /api/products/ -> list products
@@ -70,23 +78,52 @@ class ProductDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
         return super().get_permissions()
 
 
-# Returns all orders in the system.
-# Uses prefetch to reduce DB queries for nested order items + products.
-class OrderListAPIView(generics.ListAPIView):
-    queryset = Order.objects.prefetch_related("items__product")
-    serializer_class = OrderSerializer
-
-
-# Returns only orders for the currently authenticated user.
-class UserOrderListAPIView(generics.ListAPIView):
+class OrderViewset(viewsets.ModelViewSet):
     queryset = Order.objects.prefetch_related("items__product")
     serializer_class = OrderSerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = None
+    filterset_class = OrderFilter
+    filter_backends = [DjangoFilterBackend]
 
-    def get_queryset(self):
-        # Start from base queryset and filter by current request user.
-        qs = super().get_queryset()
-        return qs.filter(user=self.request.user)
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+        return super().perform_create(serializer)
+
+    def get_serializer_class(self):  # type: ignore
+        if self.action == "create" or self.action == "update":
+            return OrderCreateSerializer
+        return super().get_serializer_class()
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="user-orders",
+        permission_classes=[IsAuthenticated],
+    )
+    def user_order(self, request):
+        orders = self.get_queryset().filter(user=request.user)
+        serializer = self.get_serializer(orders, many=True)
+        return Response(serializer.data)
+
+
+# Returns all orders in the system.
+# Uses prefetch to reduce DB queries for nested order items + products.
+# class OrderListAPIView(generics.ListAPIView):
+#     queryset = Order.objects.prefetch_related("items__product")
+#     serializer_class = OrderSerializer
+
+
+# # Returns only orders for the currently authenticated user.
+# class UserOrderListAPIView(generics.ListAPIView):
+#     queryset = Order.objects.prefetch_related("items__product")
+#     serializer_class = OrderSerializer
+#     permission_classes = [IsAuthenticated]
+
+#     def get_queryset(self):
+#         # Start from base queryset and filter by current request user.
+#         qs = super().get_queryset()
+#         return qs.filter(user=self.request.user)
 
 
 # Returns a custom aggregate payload:
@@ -103,3 +140,9 @@ class ProductInfoAPIView(APIView):
             }
         )
         return Response(serializer.data)
+
+
+class UserListView(generics.ListAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    pagination_class = None

@@ -35,6 +35,53 @@ Content-Type: application/json
 ### 5) List orders (GET /api/orders/)
 GET {{baseUrl}}/api/orders/
 
+### 
+GET {{baseUrl}}/api/orders/53766faf-e21e-4c72-b7fd-88e635ee1f5b
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgzNTA5MTIwLCJpYXQiOjE3ODM1MDg4MjAsImp0aSI6IjM4MTdhNTBjYTU0YTQ5ZDRhY2Q4NmE1MjhkOTQ4OGE2IiwidXNlcl9pZCI6IjIifQ.zNpn3-Tiio_bO8VCfBIQMGG2JD9Yad1sj9teU87due4
+
+####
+POST  {{baseUrl}}/api/orders/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgzNTA4NzEyLCJpYXQiOjE3ODM1MDg0MTIsImp0aSI6IjNiMTcxNjBkYzc2YzRjNWI4NTA5YTc1OGQ4YzRiYWJhIiwidXNlcl9pZCI6IjIifQ.KxdvG6IGliDYqoj1eQiJ74xrbFJUevpsKol_yWDdVOE
+
+{
+ "status":"Pending",
+
+ "items":[
+  {
+  "product":3,
+  "quantity":4
+ },
+ {
+  "product":6,
+  "quantity":2
+ }]
+}
+
+
+###
+
+PUT {{baseUrl}}/api/orders/53766faf-e21e-4c72-b7fd-88e635ee1f5b/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgzNTA5MTIwLCJpYXQiOjE3ODM1MDg4MjAsImp0aSI6IjM4MTdhNTBjYTU0YTQ5ZDRhY2Q4NmE1MjhkOTQ4OGE2IiwidXNlcl9pZCI6IjIifQ.zNpn3-Tiio_bO8VCfBIQMGG2JD9Yad1sj9teU87due4
+
+{
+ "status":"Confirmed",
+
+ "items":[
+  {
+  "product":2,
+  "quantity":4
+ },
+ {
+  "product":6,
+  "quantity":2
+ }]
+}
+
+
+
 ### 6) List current user's orders (GET /api/user-orders/)
 # Requires authentication (IsAuthenticated).
 GET {{baseUrl}}/api/user-orders/
