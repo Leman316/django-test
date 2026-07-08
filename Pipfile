@@ -10,6 +10,9 @@ django-debug-toolbar = "*"
 pillow = "*"
 django-extensions = "*"
 django-silk = "*"
+djangorestframework-simplejwt = "*"
+drf-spectacular = "*"
+django-filter = "*"
 
 [dev-packages]
 

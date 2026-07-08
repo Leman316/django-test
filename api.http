@@ -1,0 +1,66 @@
+@baseUrl = http://localhost:8000
+@username = admin
+@password = test
+
+### 1) List products (GET /api/products/)
+GET {{baseUrl}}/api/products/
+
+### 2) Create product via list/create endpoint (POST /api/products/)
+# ProductListAPIView allows POST for admin users only.
+POST {{baseUrl}}/api/products/
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgzNDkzMDQ4LCJpYXQiOjE3ODM0OTI3NDgsImp0aSI6IjdhODYyMDQ5YjBmMTRkNTNiMmE5YmRiZGM3NDJmODFjIiwidXNlcl9pZCI6IjEifQ.VMxuXOHZYBHIucvJl3l7os3reRWH7IHgj-fCSyYgMh0
+
+{
+  "name": "Television",
+  "price": 300,
+  "stock": 2,
+  "description": "A television"
+}
+
+### 3) Product info summary (GET /api/products/info/)
+GET {{baseUrl}}/api/products/info/
+
+### 4) Create product via dedicated create endpoint (POST /api/products/create/)
+POST {{baseUrl}}/api/products/create/
+Content-Type: application/json
+
+{
+  "name": "Camera",
+  "price": 199.99,
+  "stock": 5,
+  "description": "Compact digital camera"
+}
+
+### 5) List orders (GET /api/orders/)
+GET {{baseUrl}}/api/orders/
+
+### 6) List current user's orders (GET /api/user-orders/)
+# Requires authentication (IsAuthenticated).
+GET {{baseUrl}}/api/user-orders/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzgzNDkzMDQ4LCJpYXQiOjE3ODM0OTI3NDgsImp0aSI6IjdhODYyMDQ5YjBmMTRkNTNiMmE5YmRiZGM3NDJmODFjIiwidXNlcl9pZCI6IjEifQ.VMxuXOHZYBHIucvJl3l7os3reRWH7IHgj-fCSyYgMh0
+
+### 7) Get one product by id (GET /api/products/<pk>/)
+GET {{baseUrl}}/api/products/1/
+
+###
+PUT {{baseUrl}}/api/products/1/
+Content-Type: application/json
+
+{
+  "name": "Television",
+  "price": 300,
+  "stock": 2,
+  "description": "A television"
+}
+
+
+###
+
+POST {{baseUrl}}/api/token/ HTTP/1.1
+Content-Type: application/json
+
+{
+  "username":"leman",
+  "password":"test"
+}

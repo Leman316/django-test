@@ -3,21 +3,24 @@ from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from django.utils import lorem_ipsum
-from api.models import User, Product, Order, OrderItem
+
+from api.models import Order, OrderItem, Product, User
 
 
+# Management command that seeds sample users/products/orders.
+# Run with: python manage.py populate_db
 class Command(BaseCommand):
     help = "Creates application data"
 
     def handle(self, *args, **kwargs):
-        # get or create superuser
+        # Get or create admin user used as owner for seeded orders.
         user = User.objects.filter(username="admin").first()
         if not user:
             user = User.objects.create_superuser(
                 username="admin", password="test", email=""
             )
 
-        # create products - name, desc, price, stock, image
+        # Create sample products (name, description, price, stock).
         products = [
             Product(
                 name="A Scanner Darkly",
@@ -57,15 +60,16 @@ class Command(BaseCommand):
             ),
         ]
 
-        # create products & re-fetch from DB
+        # Persist products, then fetch queryset for relation assignment.
         Product.objects.bulk_create(products)
         products = Product.objects.all()
 
-        # create some dummy orders tied to the superuser
+        # Create 3 orders; each order gets 2 random products as line items.
         for _ in range(3):
-            # create an Order with 2 order items
             order = Order.objects.create(user=user)
             for product in random.sample(list(products), 2):
                 OrderItem.objects.create(
-                    order=order, product=product, quantity=random.randint(1, 3)
+                    order=order,
+                    product=product,
+                    quantity=random.randint(1, 3),
                 )
